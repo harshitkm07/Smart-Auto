@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartAuto - Book Autos Instantly</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f9f9f9; }
+    header { background: #111; color: #fff; padding: 15px; text-align: center; }
+    header h1 { margin: 0; }
+
+    .page { display: none; padding: 20px; }
+    .active { display: block; }
+
+    .hero { background: #28a745; color: #fff; text-align: center; padding: 40px 20px; border-radius: 8px; }
+    .ride-form { max-width: 400px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .ride-form input, .ride-form select, .ride-form button { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; }
+    .ride-form button { background: #28a745; color: #fff; border: none; cursor: pointer; }
+    .ride-form button:hover { background: #218838; }
+
+    /* Static Map */
+    #map {
+      max-width: 800px;
+      height: 400px;
+      margin: 20px auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      background: url("https://developers.google.com/static/maps/images/landing/hero_maps_static_api.png") center/cover no-repeat;
+    }
+
+    .ride-card { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+    .ride-card button { background: #111; color: #fff; padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; }
+    .ride-card button:hover { background: #28a745; }
+
+    .back-btn, .cancel-btn { margin-top: 20px; display: inline-block; padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; color: #fff; }
+    .back-btn { background: #555; }
+    .back-btn:hover { background: #333; }
+    .cancel-btn { background: #d9534f; }
+    .cancel-btn:hover { background: #c9302c; }
+
+    .confirmation-page { background: #fff; padding: 40px; text-align: center; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 500px; margin: 40px auto; }
+    .confirmation-page h2 { color: #28a745; }
+
+    /* Chatbot Styles */
+    #chatbot { position: fixed; bottom: 20px; right: 20px; width: 320px; max-height: 500px; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: none; flex-direction: column; overflow: hidden; z-index: 1000; font-family: Arial, sans-serif; }
+    #chatbot-header { background: #28a745; color: #fff; padding: 12px; font-weight: bold; text-align: center; position: relative; }
+    #chatbot-header button { position: absolute; right: 10px; top: 5px; background: #d9534f; border: none; color: #fff; font-size: 14px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    #chatbot-messages { flex: 1; padding: 10px; overflow-y: auto; background: #f5f5f5; }
+    .chat-msg { margin: 8px 0; padding: 10px 14px; border-radius: 18px; max-width: 80%; font-size: 14px; position: relative; line-height: 1.4; }
+    .user-msg { background: #e1ffc7; margin-left: auto; text-align: left; border-bottom-right-radius: 4px; }
+    .bot-msg { background: #fff; border: 1px solid #ccc; margin-right: auto; text-align: left; border-bottom-left-radius: 4px; }
+    .timestamp { font-size: 10px; color: #777; margin-top: 4px; text-align: right; }
+    #chatbot-input { display: flex; border-top: 1px solid #ccc; background: #fff; }
+    #chatbot-input input { flex: 1; border: none; padding: 10px; font-size: 14px; outline: none; }
+    #chatbot-input button { background: #28a745; color: #fff; border: none; padding: 10px 16px; cursor: pointer; }
+    #chat-toggle { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: #fff; border: none; padding: 16px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); font-size: 20px; }
+    .typing { display: inline-block; width: 6px; height: 6px; background: #999; border-radius: 50%; margin: 0 2px; animation: blink 1s infinite; }
+    .typing:nth-child(2) { animation-delay: 0.2s; }
+    .typing:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+    #chatbot-footer { background: #f1f1f1; text-align: center; padding: 6px; font-size: 11px; color: #555; border-top: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SmartAuto</h1>
+  </header>
+
+  <!-- Page 1 -->
+  <div id="page1" class="page active">
+    <div class="hero">
+      <h2>Book Your Auto Instantly</h2>
+      <p>Safe • Reliable • Affordable</p>
+    </div>
+    <div class="ride-form">
+      <form onsubmit="goToRides(event)">
+        <input type="text" id="pickup" placeholder="Pickup Location" required>
+        <input type="text" id="drop" placeholder="Drop Location" required>
+        <select id="rideType" required>
+          <option value="">Choose Ride Type</option>
+          <option value="regular">Regular Auto - ₹50/km</option>
+          <option value="premium">Premium Auto - ₹70/km</option>
+        </select>
+        <button type="submit">Check Availability</button>
+      </form>
+    </div>
+    <!-- Static Map instead of Live Map -->
+    <div id="map"></div>
+  </div>
+
+  <!-- Page 2 -->
+  <div id="page2" class="page">
+    <h2>Available Rides</h2>
+    <div id="rides"></div>
+    <button class="back-btn" onclick="showPage(1)">⬅ Back</button>
+  </div>
+
+  <!-- Page 3 -->
+  <div id="page3" class="page">
+    <div class="confirmation-page">
+      <h2>✅ Ride Confirmed!</h2>
+      <p>Your SmartAuto is on the way 🚖</p>
+      <button class="cancel-btn" onclick="cancelRide()">❌ Cancel Ride</button>
+    </div>
+    <button class="back-btn" onclick="showPage(2)">⬅ Back</button>
+  </div>
+
+  <!-- Chatbot Button -->
+  <button id="chat-toggle">💬</button>
+
+  <!-- Chatbot Box -->
+  <div id="chatbot">
+    <div id="chatbot-header">
+      SmartAuto Assistant
+      <button onclick="closeChatbot()">Exit</button>
+    </div>
+    <div id="chatbot-messages"></div>
+    <div id="chatbot-input">
+      <input type="text" id="chatbot-text" placeholder="Ask about SmartAuto...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+    <div id="chatbot-footer">Powered by SmartAuto 🚖</div>
+  </div>
+
+  <script>
+    // Pages
+    function showPage(num) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById("page" + num).classList.add("active");
+    }
+
+    function goToRides(event) {
+      event.preventDefault();
+      const pickup = document.getElementById("pickup").value;
+      const drop = document.getElementById("drop").value;
+      const rideType = document.getElementById("rideType").value;
+      const ridesDiv = document.getElementById("rides");
+
+      let fare = rideType === "premium" ? 120 : 80;
+      let eta = "8 mins";
+
+      ridesDiv.innerHTML = `<p>From <b>${pickup}</b> → <b>${drop}</b></p>`;
+      ["Rajesh Kumar", "Anita Sharma", "Vikram Singh"].forEach(d => {
+        let card = document.createElement("div");
+        card.className = "ride-card";
+        card.innerHTML = `
+          <div>
+            <strong>${d}</strong><br>
+            ${rideType === "premium" ? "Premium Auto" : "Regular Auto"}<br>
+            Fare: ₹${fare} | ETA: ${eta}
+          </div>
+          <button onclick="confirmRide()">Select</button>
+        `;
+        ridesDiv.appendChild(card);
+      });
+
+      showPage(2);
+    }
+
+    function confirmRide() { showPage(3); }
+    function cancelRide() { alert("❌ Ride has been cancelled."); showPage(2); }
+
+    // Chatbot FAQ responses
+    const faq = {
+      "hello": "Hi 👋 I’m the SmartAuto Assistant. Ask me anything about SmartAuto!",
+      "what is smartauto": "SmartAuto is an autorickshaw booking platform like Ola/Uber 🚖",
+      "how to book": "Enter pickup & drop → choose ride type → check availability → select ride ✅",
+      "price": "Regular Auto: ₹50/km • Premium Auto: ₹70/km",
+      "cancel": "Yes ✅ You can cancel your ride anytime from the confirmation page.",
+      "developer": "SmartAuto was developed by Harshit Mishra."
+    };
+
+    function sendMessage() {
+      const input = document.getElementById("chatbot-text");
+      const msg = input.value.trim().toLowerCase();
+      if (!msg) return;
+
+      addMessage(input.value, "user-msg");
+      showTyping();
+
+      let reply = "❓ Sorry, I don’t understand that. Try asking about booking, price, or cancel.";
+      for (let key in faq) {
+        if (msg.includes(key)) { reply = faq[key]; break; }
+      }
+      setTimeout(() => {
+        removeTyping();
+        addMessage(reply, "bot-msg");
+      }, 1500);
+      input.value = "";
+    }
+
+    function addMessage(text, cls) {
+      const messages = document.getElementById("chatbot-messages");
+      const div = document.createElement("div");
+      div.className = "chat-msg " + cls;
+      div.innerHTML = text + `<div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    // Typing animation
+    function showTyping() {
+      const messages = document.getElementById("chatbot-messages");
+      const typingDiv = document.createElement("div");
+      typingDiv.className = "chat-msg bot-msg";
+      typingDiv.id = "typing";
+      typingDiv.innerHTML = `<span class="typing"></span><span class="typing"></span><span class="typing"></span>`;
+      messages.appendChild(typingDiv);
+      messages.scrollTop = messages.scrollHeight;
+    }
+    function removeTyping() {
+      const typing = document.getElementById("typing");
+      if (typing) typing.remove();
+    }
+
+    // Toggle chatbot
+    document.getElementById("chat-toggle").onclick = () => {
+      const bot = document.getElementById("chatbot");
+      const messages = document.getElementById("chatbot-messages");
+
+      if (bot.style.display === "flex") {
+        bot.style.display = "none";
+      } else {
+        bot.style.display = "flex";
+        // Show welcome message only once
+        if (messages.innerHTML.trim() === "") {
+          addMessage("👋 Welcome to SmartAuto!<br>Ask me about booking, prices, or how to cancel a ride.", "bot-msg");
+        }
+      }
+    };
+
+    // Exit button function
+    function closeChatbot() {
+      document.getElementById("chatbot").style.display = "none";
+    }
+  </script>
+</body>
+</html>
