@@ -1,321 +1,1850 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartAuto - Book Autos Instantly</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f9f9f9; }
-    
-    /* Updated header layout to align the logo cleanly with the text */
-    header { 
-      background: #111; 
-      color: #fff; 
-      padding: 12px 15px; 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      gap: 12px; 
-    }
-    header h1 { margin: 0; font-size: 28px; }
-    .header-logo { height: 45px; width: auto; object-fit: contain; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartAuto — Next-Gen Auto Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050a0e;
+  --bg-card: #0c1419;
+  --bg-glass: rgba(12,20,25,0.85);
+  --surface: #111c24;
+  --surface2: #162030;
+  --border: rgba(0,210,140,0.12);
+  --border-hover: rgba(0,210,140,0.3);
+  --accent: #00d28c;
+  --accent2: #00b8f5;
+  --accent-glow: rgba(0,210,140,0.15);
+  --accent2-glow: rgba(0,184,245,0.12);
+  --text: #e8f4f0;
+  --text-muted: #7a9e90;
+  --text-dim: #3d5c52;
+  --danger: #ff4f6b;
+  --gold: #f5c842;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
 
-    .page { display: none; padding: 20px; }
-    .active { display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .hero { background: #28a745; color: #fff; text-align: center; padding: 40px 20px; border-radius: 8px; }
-    .ride-form { max-width: 400px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .ride-form input, .ride-form select, .ride-form button { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    .ride-form button { background: #28a745; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    .ride-form button:hover { background: #218838; }
+html { scroll-behavior: smooth; }
 
-    /* Static Map */
-    #map {
-      max-width: 800px;
-      height: 400px;
-      margin: 20px auto;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      background: url("https://developers.google.com/static/maps/images/landing/hero_maps_static_api.png") center/cover no-repeat;
-    }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-    .ride-card { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
-    .ride-card button { background: #111; color: #fff; padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; }
-    .ride-card button:hover { background: #28a745; }
+/* ── BACKGROUND GRID ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,210,140,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,210,140,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
 
-    .back-btn, .cancel-btn { margin-top: 20px; display: inline-block; padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; color: #fff; font-size: 14px; }
-    .back-btn { background: #555; }
-    .back-btn:hover { background: #333; }
-    .cancel-btn { background: #d9534f; }
-    .cancel-btn:hover { background: #c9302c; }
+body::after {
+  content: '';
+  position: fixed;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,210,140,0.06) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+  animation: pulse-orb 8s ease-in-out infinite;
+}
 
-    .confirmation-page { background: #fff; padding: 40px; text-align: center; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 500px; margin: 40px auto; }
-    .confirmation-page h2 { color: #28a745; margin-top: 0; }
+@keyframes pulse-orb {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
 
-    /* Chatbot Styles */
-    #chatbot { position: fixed; bottom: 20px; right: 20px; width: 320px; height: 450px; max-height: 80vh; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: none; flex-direction: column; overflow: hidden; z-index: 1000; font-family: Arial, sans-serif; }
-    #chatbot-header { background: #28a745; color: #fff; padding: 12px; font-weight: bold; text-align: center; position: relative; }
-    #chatbot-header button { position: absolute; right: 10px; top: 10px; background: #d9534f; border: none; color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
-    #chatbot-messages { flex: 1; padding: 10px; overflow-y: auto; background: #f5f5f5; }
-    .chat-msg { margin: 8px 0; padding: 10px 14px; border-radius: 18px; max-width: 80%; font-size: 14px; position: relative; line-height: 1.4; word-wrap: break-word; }
-    .user-msg { background: #e1ffc7; margin-left: auto; text-align: left; border-bottom-right-radius: 4px; }
-    .bot-msg { background: #fff; border: 1px solid #ccc; margin-right: auto; text-align: left; border-bottom-left-radius: 4px; }
-    .timestamp { font-size: 10px; color: #777; margin-top: 4px; text-align: right; }
-    #chatbot-input { display: flex; border-top: 1px solid #ccc; background: #fff; }
-    #chatbot-input input { flex: 1; border: none; padding: 12px; font-size: 14px; outline: none; }
-    #chatbot-input button { background: #28a745; color: #fff; border: none; padding: 0 16px; cursor: pointer; font-weight: bold; }
-    #chat-toggle { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: #fff; border: none; padding: 16px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); font-size: 20px; z-index: 999; }
-    
-    .typing { display: inline-block; width: 6px; height: 6px; background: #999; border-radius: 50%; margin: 0 2px; animation: blink 1s infinite; }
-    .typing:nth-child(2) { animation-delay: 0.2s; }
-    .typing:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
-    #chatbot-footer { background: #f1f1f1; text-align: center; padding: 6px; font-size: 11px; color: #555; border-top: 1px solid #ddd; }
-  </style>
+/* ── HEADER ── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(5,10,14,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 12px;
+  text-decoration: none;
+}
+
+.logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 18px; color: #050a0e;
+  box-shadow: 0 0 20px rgba(0,210,140,0.3);
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+
+.logo-mark::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent);
+  border-radius: inherit;
+}
+
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 22px;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.logo-text span { color: var(--accent); }
+
+nav { display: flex; align-items: center; gap: 8px; }
+
+.nav-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; padding: 8px 16px; border-radius: 8px;
+  transition: all 0.2s; letter-spacing: 0.01em;
+}
+
+.nav-btn:hover { color: var(--text); background: var(--surface); }
+.nav-btn.active { color: var(--accent); }
+
+.nav-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 14px;
+  font-size: 13px; color: var(--accent);
+  font-weight: 500;
+}
+
+.points-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid rgba(245,200,66,0.25);
+  border-radius: 24px; padding: 6px 14px;
+  font-size: 13px; color: var(--gold); font-weight: 500;
+  cursor: default;
+}
+
+/* ── PAGES ── */
+.page { display: none; min-height: 100vh; padding-top: 68px; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ── HERO / PAGE 1 ── */
+.hero-section {
+  min-height: calc(100vh - 68px);
+  display: grid; grid-template-columns: 1fr 420px;
+  gap: 0; align-items: center;
+  padding: 60px 40px 60px;
+  max-width: 1200px; margin: 0 auto;
+}
+
+.hero-left { padding-right: 60px; }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 24px; padding: 6px 14px 6px 10px;
+  font-size: 12px; color: var(--accent);
+  font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.eyebrow-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: blink-dot 2s ease-in-out infinite;
+}
+
+@keyframes blink-dot {
+  0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  color: var(--text);
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+
+.hero-title .gradient-word {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 17px; color: var(--text-muted);
+  line-height: 1.7; margin-bottom: 40px;
+  font-weight: 300; max-width: 420px;
+}
+
+.hero-stats {
+  display: flex; gap: 32px; margin-bottom: 48px;
+}
+
+.stat-item { text-align: left; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 700; color: var(--text);
+  display: block; letter-spacing: -1px;
+}
+.stat-num span { color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase; }
+
+.hero-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; border: 1px solid;
+}
+.badge-green { background: rgba(0,210,140,0.08); border-color: rgba(0,210,140,0.2); color: var(--accent); }
+.badge-blue { background: rgba(0,184,245,0.08); border-color: rgba(0,184,245,0.2); color: var(--accent2); }
+.badge-gold { background: rgba(245,200,66,0.08); border-color: rgba(245,200,66,0.2); color: var(--gold); }
+
+/* ── BOOKING CARD ── */
+.booking-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 0 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,210,140,0.06);
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.booking-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  opacity: 0.5;
+}
+
+.booking-card:hover { border-color: var(--border-hover); }
+
+.booking-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--text); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.card-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+/* ── FORM INPUTS ── */
+.field { margin-bottom: 16px; }
+
+.field label {
+  display: block; font-size: 11px; font-weight: 500;
+  color: var(--text-muted); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+
+.input-wrap {
+  position: relative; display: flex; align-items: center;
+}
+
+.input-icon {
+  position: absolute; left: 14px;
+  width: 18px; height: 18px; pointer-events: none;
+  color: var(--text-dim); font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.field input, .field select {
+  width: 100%; background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; padding: 13px 14px 13px 42px;
+  outline: none; appearance: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input::placeholder { color: var(--text-dim); }
+
+.field input:focus, .field select:focus {
+  border-color: rgba(0,210,140,0.4);
+  box-shadow: 0 0 0 3px rgba(0,210,140,0.08);
+}
+
+.field select option { background: var(--surface); color: var(--text); }
+
+/* ── RIDE TYPE SELECTOR ── */
+.ride-types { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+
+.ride-type-btn {
+  background: var(--surface); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-sm); padding: 12px 8px;
+  cursor: pointer; text-align: center; transition: all 0.2s;
+  color: var(--text-muted); font-size: 12px;
+}
+
+.ride-type-btn:hover { border-color: var(--border-hover); color: var(--text); }
+
+.ride-type-btn.selected {
+  background: rgba(0,210,140,0.1);
+  border-color: rgba(0,210,140,0.4);
+  color: var(--accent);
+}
+
+.ride-type-btn.selected-blue {
+  background: rgba(0,184,245,0.1);
+  border-color: rgba(0,184,245,0.4);
+  color: var(--accent2);
+}
+
+.ride-type-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+.ride-type-name { font-weight: 500; font-size: 13px; display: block; }
+.ride-type-price { font-size: 11px; opacity: 0.7; }
+
+/* ── CTA BUTTON ── */
+.cta-btn {
+  width: 100%; padding: 15px 24px;
+  background: linear-gradient(135deg, var(--accent), #00b87a);
+  border: none; border-radius: var(--radius-sm);
+  color: #050a0e; font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  cursor: pointer; letter-spacing: -0.3px;
+  transition: all 0.25s;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,210,140,0.3);
+}
+
+.cta-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,210,140,0.4);
+}
+
+.cta-btn:active { transform: translateY(0); }
+
+/* ── MAP AREA ── */
+.map-container {
+  max-width: 1200px; margin: 0 auto 60px;
+  padding: 0 40px;
+}
+
+.map-box {
+  height: 280px; border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.map-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,210,140,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,210,140,0.06) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.map-pulse {
+  position: relative; z-index: 2;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(0,210,140,0.1);
+  display: flex; align-items: center; justify-content: center;
+  animation: map-ring 2.5s ease-out infinite;
+}
+
+@keyframes map-ring {
+  0% { box-shadow: 0 0 0 0 rgba(0,210,140,0.4); }
+  100% { box-shadow: 0 0 0 60px rgba(0,210,140,0); }
+}
+
+.map-dot {
+  width: 16px; height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  border: 3px solid #050a0e;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.map-label {
+  position: absolute; bottom: 20px; left: 20px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 16px;
+  font-size: 13px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 8px;
+  z-index: 3;
+}
+
+.map-cars {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none;
+}
+
+/* ── PAGE 2 – RIDES ── */
+.page2-inner {
+  max-width: 900px; margin: 0 auto;
+  padding: 40px 40px;
+}
+
+.page-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px; font-weight: 800;
+  color: var(--text); letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+.page-sub { color: var(--text-muted); font-size: 15px; margin-bottom: 32px; }
+
+.route-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 8px 16px;
+  font-size: 14px; margin-bottom: 28px;
+}
+
+.route-chip .loc { color: var(--text); font-weight: 500; }
+.route-chip .arrow { color: var(--text-dim); }
+.route-chip .tag {
+  background: rgba(0,210,140,0.1);
+  color: var(--accent); border-radius: 12px;
+  padding: 2px 10px; font-size: 12px; font-weight: 500;
+}
+
+.free-banner {
+  display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, rgba(0,210,140,0.1), rgba(0,184,245,0.1));
+  border: 1px solid rgba(0,210,140,0.3);
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 24px; font-size: 14px;
+}
+
+.free-banner .icon { font-size: 24px; }
+.free-banner strong { color: var(--accent); }
+
+.rides-grid { display: flex; flex-direction: column; gap: 12px; }
+
+.ride-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex; align-items: center; gap: 20px;
+  cursor: pointer; transition: all 0.25s;
+  position: relative; overflow: hidden;
+}
+
+.ride-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  opacity: 0; transition: opacity 0.25s;
+}
+
+.ride-card:hover {
+  border-color: var(--border-hover);
+  transform: translateX(4px);
+  box-shadow: 0 0 30px rgba(0,210,140,0.08);
+}
+
+.ride-card:hover::before { opacity: 1; }
+
+.driver-avatar {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--surface2); display: flex; align-items: center;
+  justify-content: center; font-size: 22px; flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.driver-info { flex: 1; }
+.driver-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 600; color: var(--text);
+  margin-bottom: 4px;
+}
+.driver-meta {
+  display: flex; gap: 12px; align-items: center;
+  font-size: 13px; color: var(--text-muted);
+}
+.driver-meta .sep { opacity: 0.3; }
+.driver-meta .rating { color: var(--gold); }
+.driver-meta .type-tag {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 2px 8px;
+  font-size: 11px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.type-ev { color: var(--accent); border-color: rgba(0,210,140,0.25); }
+.type-premium { color: var(--accent2); border-color: rgba(0,184,245,0.25); }
+.type-regular { color: var(--text-muted); }
+
+.ride-fare {
+  text-align: right; flex-shrink: 0;
+}
+
+.fare-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 700; color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.fare-amount.free { color: var(--accent); font-size: 20px; }
+.fare-eta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.select-btn {
+  background: linear-gradient(135deg, var(--accent), #00b87a);
+  color: #050a0e; border: none;
+  border-radius: 10px; padding: 10px 20px;
+  font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0,210,140,0.25);
+  flex-shrink: 0;
+}
+
+.select-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,210,140,0.35);
+}
+
+/* ── SORT / FILTER BAR ── */
+.filter-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+
+.filter-chip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 6px 14px;
+  font-size: 13px; color: var(--text-muted);
+  cursor: pointer; transition: all 0.2s;
+}
+
+.filter-chip:hover, .filter-chip.active {
+  background: rgba(0,210,140,0.1);
+  border-color: rgba(0,210,140,0.3);
+  color: var(--accent);
+}
+
+/* ── PAGE 3 – CONFIRMATION ── */
+.confirm-inner {
+  max-width: 600px; margin: 0 auto;
+  padding: 40px;
+}
+
+.confirm-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden;
+  position: relative;
+}
+
+.confirm-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.confirm-header {
+  padding: 40px 40px 28px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.confirm-check {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(0,210,140,0.1);
+  border: 2px solid rgba(0,210,140,0.3);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 36px;
+  animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes pop-in {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.confirm-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: var(--accent); letter-spacing: -0.5px; margin-bottom: 8px;
+}
+
+.confirm-subtitle { color: var(--text-muted); font-size: 15px; }
+
+.confirm-body { padding: 28px 40px; }
+
+.confirm-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.confirm-row:last-child { border-bottom: none; }
+.confirm-row .key { color: var(--text-muted); font-size: 14px; }
+.confirm-row .val { color: var(--text); font-weight: 500; font-size: 14px; }
+
+.points-earned {
+  margin: 24px 0;
+  background: linear-gradient(135deg, rgba(0,210,140,0.1), rgba(0,184,245,0.08));
+  border: 1px solid rgba(0,210,140,0.2);
+  border-radius: var(--radius); padding: 18px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+
+.points-earned .pe-icon { font-size: 32px; }
+.points-earned .pe-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700; color: var(--accent);
+  margin-bottom: 4px;
+}
+.points-earned .pe-desc { font-size: 13px; color: var(--text-muted); }
+
+.eta-tracker {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 20px 24px; margin-bottom: 20px;
+  border: 1px solid var(--border);
+}
+
+.eta-bar { display: flex; gap: 0; margin-top: 16px; position: relative; }
+.eta-bar::before {
+  content: '';
+  position: absolute; top: 15px; left: 0; right: 0; height: 2px;
+  background: var(--surface2);
+}
+
+.eta-step {
+  flex: 1; text-align: center; position: relative; z-index: 1;
+}
+
+.eta-step-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%; background: var(--surface2);
+  border: 2px solid var(--border);
+  margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.3s;
+}
+
+.eta-step.done .eta-step-dot {
+  background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(0,210,140,0.4);
+}
+
+.eta-step.active .eta-step-dot {
+  background: var(--surface); border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(0,210,140,0.3);
+  animation: pulse-step 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-step {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,210,140,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(0,210,140,0); }
+}
+
+.eta-step-label { font-size: 11px; color: var(--text-muted); }
+
+.action-btns { display: flex; gap: 12px; padding: 0 40px 28px; }
+
+.cancel-btn {
+  flex: 1; padding: 14px;
+  background: rgba(255,79,107,0.08); border: 1px solid rgba(255,79,107,0.25);
+  border-radius: var(--radius-sm); color: var(--danger);
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.cancel-btn:hover { background: rgba(255,79,107,0.15); border-color: rgba(255,79,107,0.4); }
+
+.share-btn {
+  flex: 1; padding: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-muted);
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.share-btn:hover { color: var(--text); border-color: var(--border-hover); }
+
+/* ── BACK BTN ── */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 20px;
+  color: var(--text-muted); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; cursor: pointer; margin-bottom: 28px;
+  transition: all 0.2s;
+}
+
+.back-btn:hover { color: var(--text); border-color: var(--border-hover); }
+
+/* ── POINTS PROGRESS BAR ── */
+.points-bar-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.points-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.points-title { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.points-count { font-size: 13px; color: var(--gold); font-weight: 600; }
+
+.bar-track {
+  height: 6px; background: var(--surface2);
+  border-radius: 3px; overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease;
+}
+
+.points-hint { font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+
+/* ── CHATBOT ── */
+#chat-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 200;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 24px rgba(0,210,140,0.4);
+  transition: all 0.3s;
+}
+
+#chat-fab:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(0,210,140,0.5); }
+
+#chat-fab .notif {
+  position: absolute; top: 2px; right: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--danger); border: 2px solid var(--bg);
+  font-size: 9px; color: white; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#chatbot {
+  position: fixed; bottom: 96px; right: 28px; z-index: 200;
+  width: 360px; height: 500px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  display: none; flex-direction: column; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(0,210,140,0.08);
+  animation: chat-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes chat-in {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.chat-head {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(0,210,140,0.12), rgba(0,184,245,0.08));
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+
+.chat-avatar {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.chat-head-info { flex: 1; }
+.chat-head-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+.chat-head-status { font-size: 12px; color: var(--accent); }
+
+.chat-close-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 8px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); cursor: pointer; font-size: 14px;
+  transition: all 0.2s;
+}
+
+.chat-close-btn:hover { background: rgba(255,79,107,0.1); color: var(--danger); }
+
+#chatbot-messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  scroll-behavior: smooth;
+}
+
+#chatbot-messages::-webkit-scrollbar { width: 4px; }
+#chatbot-messages::-webkit-scrollbar-track { background: transparent; }
+#chatbot-messages::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+.chat-msg {
+  margin-bottom: 12px;
+  max-width: 82%; animation: msg-in 0.25s ease;
+}
+
+@keyframes msg-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.chat-msg.user { margin-left: auto; }
+
+.chat-bubble {
+  padding: 10px 14px; border-radius: 14px;
+  font-size: 14px; line-height: 1.5;
+}
+
+.user .chat-bubble {
+  background: linear-gradient(135deg, rgba(0,210,140,0.2), rgba(0,184,245,0.15));
+  border: 1px solid rgba(0,210,140,0.2);
+  color: var(--text); border-bottom-right-radius: 4px;
+}
+
+.bot .chat-bubble {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text); border-bottom-left-radius: 4px;
+}
+
+.chat-time { font-size: 10px; color: var(--text-dim); margin-top: 4px; text-align: right; }
+.user .chat-time { text-align: right; }
+.bot .chat-time { text-align: left; }
+
+.chat-quick {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+}
+
+.quick-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 6px 12px;
+  font-size: 12px; color: var(--text-muted); cursor: pointer;
+  transition: all 0.2s; white-space: nowrap;
+}
+
+.quick-btn:hover {
+  background: rgba(0,210,140,0.1);
+  border-color: rgba(0,210,140,0.3);
+  color: var(--accent);
+}
+
+.chat-input-row {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chat-input-row input {
+  flex: 1; background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; padding: 10px 14px; outline: none;
+  transition: border-color 0.2s;
+}
+
+.chat-input-row input:focus { border-color: rgba(0,210,140,0.4); }
+.chat-input-row input::placeholder { color: var(--text-dim); }
+
+.chat-send {
+  background: linear-gradient(135deg, var(--accent), #00b87a);
+  border: none; border-radius: 10px;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+  transition: all 0.2s; flex-shrink: 0;
+}
+
+.chat-send:hover { transform: scale(1.05); }
+
+/* typing indicator */
+.typing-dots {
+  display: flex; gap: 4px; padding: 4px 0;
+  align-items: center;
+}
+
+.dot {
+  width: 6px; height: 6px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: typing 1.2s infinite;
+}
+
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+  0%,60%,100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+/* ── GREEN POINTS PANEL ── */
+.points-panel {
+  position: fixed; top: 88px; right: 20px; z-index: 150;
+  width: 300px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  display: none;
+  animation: slide-in 0.3s ease;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.points-panel h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700; color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.tier {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 10px;
+  border: 1px solid var(--border); margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.tier.active { background: rgba(0,210,140,0.08); border-color: rgba(0,210,140,0.25); }
+.tier-icon { font-size: 20px; }
+.tier-pts { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.dist-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(0,184,245,0.1); border: 1px solid rgba(0,184,245,0.25);
+  border-radius: 12px; padding: 3px 10px;
+  font-size: 12px; color: var(--accent2); font-weight: 600;
+}
+
+.fare-breakdown {
+  background: var(--surface2); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 16px;
+  border: 1px solid var(--border); font-size: 13px;
+}
+
+.fare-row { display: flex; justify-content: space-between; padding: 4px 0; }
+.fare-row .fk { color: var(--text-muted); }
+.fare-row .fv { color: var(--text); font-weight: 500; }
+.fare-row.total .fv { color: var(--accent); font-size: 16px; font-weight: 700; }
+.fare-row.total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; }
+
+/* ── SCROLLBAR GLOBAL ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* ── ANIMATIONS GENERAL ── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fade-up 0.6s ease forwards;
+}
+
+@keyframes fade-up {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+/* floating autos on map */
+.car-float {
+  position: absolute;
+  font-size: 20px;
+  animation: float-car 6s ease-in-out infinite;
+  opacity: 0.7;
+}
+
+@keyframes float-car {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* ── NOTIFICATION TOAST ── */
+#toast {
+  position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 24px;
+  font-size: 14px; color: var(--text);
+  z-index: 300; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  display: none; align-items: center; gap: 10px;
+  animation: toast-in 0.3s ease;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(-50%) translateY(-10px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 840px) {
+  .hero-section { grid-template-columns: 1fr; padding: 30px 20px; }
+  .hero-left { padding-right: 0; margin-bottom: 32px; }
+  header { padding: 0 20px; }
+  .hero-stats { gap: 20px; }
+  .page2-inner, .confirm-inner { padding: 20px; }
+  #chatbot { width: calc(100vw - 32px); right: 16px; }
+  .action-btns { padding: 0 20px 20px; }
+  .confirm-body { padding: 20px; }
+  .confirm-header { padding: 28px 20px; }
+  .map-container { padding: 0 20px; }
+}
+</style>
 </head>
 <body>
 
-  <header>
-    <img src="photo.png" alt="SmartAuto Logo" class="header-logo">
-    <h1>SmartAuto</h1>
-  </header>
+<!-- TOAST -->
+<div id="toast"></div>
 
-  <div id="page1" class="page active">
-    <div class="hero">
-      <h2>Book Your Auto Instantly</h2>
-      <p>Safe • Reliable • Affordable</p>
-      <p style="margin-top: 15px; font-size: 14px; background: rgba(0,0,0,0.2); display: inline-block; padding: 6px 12px; border-radius: 20px;">
-        🌱 Green Points: <span id="hero-points-count">0</span>/100
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo" onclick="showPage(1); return false;">
+    <div class="logo-mark">SA</div>
+    <span class="logo-text">Smart<span>Auto</span></span>
+  </a>
+  <nav>
+    <button class="nav-btn" onclick="showPage(1)">Book</button>
+    <button class="nav-btn" onclick="togglePointsPanel()">Rewards</button>
+    <button class="nav-btn" onclick="toggleChatbot()">Support</button>
+    <div class="points-badge" id="header-points">
+      🌱 <span id="header-pts-count">0</span> pts
+    </div>
+  </nav>
+</header>
+
+<!-- POINTS PANEL -->
+<div class="points-panel" id="points-panel">
+  <h4>🏆 Green Rewards</h4>
+  <div class="points-bar-section" style="margin-bottom:16px;">
+    <div class="points-header">
+      <span class="points-title">Your Points</span>
+      <span class="points-count" id="panel-pts">0 / 100</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="panel-bar" style="width:0%"></div></div>
+    <div class="points-hint" id="panel-hint">Choose Electric Auto to earn Green Points</div>
+  </div>
+  <div class="tier">
+    <span class="tier-icon">⚡</span>
+    <div>
+      <div style="font-weight:500; color:var(--text); font-size:13px;">Electric Ride</div>
+      <div class="tier-pts">+20 points per trip</div>
+    </div>
+  </div>
+  <div class="tier active" id="free-tier" style="display:none">
+    <span class="tier-icon">🎁</span>
+    <div>
+      <div style="font-weight:500; color:var(--accent); font-size:13px;">Free Ride Ready!</div>
+      <div class="tier-pts">100 pts → 1 free trip</div>
+    </div>
+  </div>
+  <div class="tier">
+    <span class="tier-icon">🌍</span>
+    <div>
+      <div style="font-weight:500; color:var(--text); font-size:13px;">Carbon Saved</div>
+      <div class="tier-pts" id="carbon-saved">0 kg CO₂ saved</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE 1 – BOOK ═══════ -->
+<div id="page1" class="page active">
+
+  <div class="hero-section">
+
+    <div class="hero-left">
+      <div class="hero-eyebrow fade-up">
+        <div class="eyebrow-dot"></div>
+        Live in Gujarat — 240+ drivers active
+      </div>
+      <h1 class="hero-title fade-up delay-1">
+        The Future of<br><span class="gradient-word">Auto Travel</span><br>Is Here
+      </h1>
+      <p class="hero-sub fade-up delay-2">
+        Book autorickshaws instantly. Choose electric to earn Green Points and unlock free rides. Safe, transparent, and built for smart commuters.
       </p>
+      <div class="hero-stats fade-up delay-3">
+        <div class="stat-item">
+          <span class="stat-num">4.<span>9</span>★</span>
+          <div class="stat-label">Driver Rating</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num"><span>3</span>min</span>
+          <div class="stat-label">Avg Pickup</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num"><span>50K</span>+</span>
+          <div class="stat-label">Happy Riders</div>
+        </div>
+      </div>
+      <div class="hero-badges fade-up delay-4">
+        <div class="badge badge-green">⚡ EV Fleet Available</div>
+        <div class="badge badge-blue">📍 Real-time Tracking</div>
+        <div class="badge badge-gold">🌱 Earn Green Points</div>
+      </div>
     </div>
-    <div class="ride-form">
-      <form onsubmit="goToRides(event)">
-        <input type="text" id="pickup" placeholder="Pickup Location" required>
-        <input type="text" id="drop" placeholder="Drop Location" required>
-        <select id="rideType" required>
-          <option value="">Choose Ride Type</option>
-          <option value="regular">Regular Auto - ₹50/km</option>
-          <option value="premium">Premium Auto - ₹70/km</option>
-          <option value="electric">Electric Auto - ₹30/km (Earn +20 Points! 🌱)</option>
-        </select>
-        <button type="submit">Check Availability</button>
-      </form>
-    </div>
-    <div id="map"></div>
-  </div>
 
-  <div id="page2" class="page">
-    <h2>Available Rides</h2>
-    <div id="rides"></div>
-    <button class="back-btn" onclick="showPage(1)">⬅ Back</button>
-  </div>
+    <div class="booking-card fade-up delay-2">
+      <h3><div class="card-icon">🚖</div> Book a Ride</h3>
 
-  <div id="page3" class="page">
-    <div class="confirmation-page">
-      <h2>✅ Ride Confirmed!</h2>
-      <p id="confirmation-text">Your SmartAuto is on the way 🚖</p>
-      <p id="points-earned-message" style="color: #28a745; font-weight: bold; margin: 15px 0;"></p>
-      <button class="cancel-btn" onclick="cancelRide()">❌ Cancel Ride</button>
-    </div>
-    <button class="back-btn" onclick="showPage(1)">⬅ Back</button>
-  </div>
+      <div class="field">
+        <label>Pickup Location</label>
+        <div class="input-wrap">
+          <span class="input-icon">📍</span>
+          <input type="text" id="pickup" placeholder="Enter pickup point…">
+        </div>
+      </div>
 
-  <button id="chat-toggle">💬</button>
+      <div class="field">
+        <label>Drop Location</label>
+        <div class="input-wrap">
+          <span class="input-icon">🏁</span>
+          <input type="text" id="drop" placeholder="Where to?">
+        </div>
+      </div>
 
-  <div id="chatbot">
-    <div id="chatbot-header">
-      SmartAuto Assistant
-      <button onclick="closeChatbot()">Exit</button>
-    </div>
-    <div id="chatbot-messages"></div>
-    <div id="chatbot-input">
-      <input type="text" id="chatbot-text" placeholder="Ask about SmartAuto..." onkeydown="handleChatKeyDown(event)">
-      <button onclick="sendMessage()">Send</button>
-    </div>
-    <div id="chatbot-footer">Powered by SmartAuto 🚖</div>
-  </div>
-
-  <script>
-    let userPoints = 0;
-    let selectedRideIsEV = false;
-    let isNextRideFree = false;
-
-    function showPage(num) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById("page" + num).classList.add("active");
-      document.getElementById("hero-points-count").innerText = userPoints;
-    }
-
-    function goToRides(event) {
-      event.preventDefault();
-      const pickup = document.getElementById("pickup").value;
-      const drop = document.getElementById("drop").value;
-      const rideType = document.getElementById("rideType").value;
-      const ridesDiv = document.getElementById("rides");
-
-      let fare = 80; 
-      let typeLabel = "Regular Auto";
-      selectedRideIsEV = false;
-
-      if (rideType === "premium") {
-        fare = 120;
-        typeLabel = "Premium Auto";
-      } else if (rideType === "electric") {
-        fare = 50;
-        typeLabel = "Electric Auto";
-        selectedRideIsEV = true;
-      }
-
-      if (isNextRideFree) {
-        fare = 0;
-      }
-
-      let eta = "5 mins";
-
-      ridesDiv.innerHTML = `<p style="background:#eee; padding:10px; border-radius:6px;">From <b>${pickup}</b> → <b>${drop}</b></p>`;
-      
-      if (isNextRideFree) {
-        ridesDiv.innerHTML += `<p style="background:#e1ffc7; color:#28a745; padding:10px; border-radius:6px; font-weight:bold; text-align:center;">🎉 100+ Points Reward Active: This Ride is FREE!</p>`;
-      }
-
-      const drivers = ["Rajesh Kumar", "Anita Sharma", "Vikram Singh", "Priya Patel", "Suresh Gupta"];
-      drivers.forEach(d => {
-        let card = document.createElement("div");
-        card.className = "ride-card";
-        card.innerHTML = `
-          <div>
-            <strong>${d}</strong><br>
-            <span style="color:#666; font-size:13px;">${typeLabel}</span><br>
-            <b>Fare:</b> ${fare === 0 ? "<span style='color:#28a745; font-weight:bold;'>FREE (₹0)</span>" : "₹" + fare} | <b>ETA:</b> ${eta}
+      <div class="field">
+        <label>Choose Ride Type</label>
+        <div class="ride-types" id="ride-types">
+          <div class="ride-type-btn" onclick="selectRide('regular',this)">
+            <span class="ride-type-icon">🛺</span>
+            <span class="ride-type-name">Regular</span>
+            <span class="ride-type-price">₹50/km</span>
           </div>
-          <button onclick="confirmRide()">Select</button>
-        `;
-        ridesDiv.appendChild(card);
-      });
+          <div class="ride-type-btn" onclick="selectRide('premium',this)">
+            <span class="ride-type-icon">🚖</span>
+            <span class="ride-type-name">Premium</span>
+            <span class="ride-type-price">₹70/km</span>
+          </div>
+          <div class="ride-type-btn" onclick="selectRide('electric',this)">
+            <span class="ride-type-icon">⚡</span>
+            <span class="ride-type-name">Electric</span>
+            <span class="ride-type-price">₹30/km +pts</span>
+          </div>
+        </div>
+      </div>
 
-      showPage(2);
-    }
+      <!-- FARE ESTIMATE PREVIEW -->
+      <div id="fare-preview" style="display:none; margin-bottom:16px;">
+        <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--border);">
+            <span style="font-size:11px; font-weight:500; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-muted);">📏 Distance & Fare Estimate</span>
+            <span id="fp-dist-badge" style="font-size:12px; color:var(--accent2); font-weight:600;"></span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0;">
+            <div style="padding:10px 14px; border-right:1px solid var(--border); text-align:center;">
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px;">Regular</div>
+              <div style="font-size:16px; font-weight:700; color:var(--text);" id="fp-regular">—</div>
+              <div style="font-size:10px; color:var(--text-dim);">₹50/km</div>
+            </div>
+            <div style="padding:10px 14px; border-right:1px solid var(--border); text-align:center;">
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px;">Premium</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent2);" id="fp-premium">—</div>
+              <div style="font-size:10px; color:var(--text-dim);">₹70/km</div>
+            </div>
+            <div style="padding:10px 14px; text-align:center;">
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px;">⚡ Electric</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent);" id="fp-electric">—</div>
+              <div style="font-size:10px; color:var(--text-dim);">₹30/km</div>
+            </div>
+          </div>
+          <div id="fp-surge" style="display:none; padding:7px 14px; background:rgba(245,200,66,0.08); border-top:1px solid rgba(245,200,66,0.2); font-size:12px; color:var(--gold);">
+            ⚡ Surge pricing active · 1.2× multiplier applied
+          </div>
+        </div>
+      </div>
 
-    function confirmRide() { 
-      const msgDiv = document.getElementById("points-earned-message");
-      
-      if (isNextRideFree) {
-        msgDiv.innerHTML = "🎁 Claimed 1 Free Ride Reward! -100 Points.";
-        userPoints -= 100;
-        isNextRideFree = false;
-      } else if (selectedRideIsEV) {
-        userPoints += 20;
-        msgDiv.innerHTML = "🌱 Green Choice! You earned +20 Green Points.";
-        
-        if (userPoints >= 100) {
-          isNextRideFree = true;
-          alert("🎉 Congratulations! You have reached " + userPoints + " Green Points! Your next ride will be completely FREE.");
-        }
-      } else {
-        msgDiv.innerHTML = ""; 
+      <!-- GEOCODING LOADING STATE -->
+      <div id="geo-loading" style="display:none; text-align:center; padding:10px; font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <span id="geo-spinner" style="display:inline-block; width:14px; height:14px; border:2px solid var(--border-hover); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite;"></span>
+          Calculating route distance…
+        </span>
+      </div>
+
+      <div class="points-bar-section">
+        <div class="points-header">
+          <span class="points-title">🌱 Green Points</span>
+          <span class="points-count" id="book-pts">0 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="book-bar" style="width:0%"></div></div>
+        <div class="points-hint" id="book-hint">Pick Electric to earn +20 pts per ride</div>
+      </div>
+
+      <button class="cta-btn" id="find-btn" onclick="goToRides()">
+        🔍 &nbsp;Find Available Autos
+      </button>
+    </div>
+
+  </div>
+
+  <div class="map-container">
+    <div class="map-box">
+      <div class="map-grid"></div>
+      <div class="map-pulse"><div class="map-dot"></div></div>
+      <div class="car-float" style="top:20%;left:15%;animation-delay:0s">🛺</div>
+      <div class="car-float" style="top:60%;left:30%;animation-delay:1s">⚡🛺</div>
+      <div class="car-float" style="top:30%;left:65%;animation-delay:2s">🛺</div>
+      <div class="car-float" style="top:70%;left:75%;animation-delay:0.5s">🛺</div>
+      <div class="car-float" style="top:15%;right:20%;animation-delay:1.5s">⚡🛺</div>
+      <div class="map-label">📡 24 drivers online near you</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════ PAGE 2 – RIDES ═══════ -->
+<div id="page2" class="page">
+  <div class="page2-inner">
+    <button class="back-btn" onclick="showPage(1)">← Back to Booking</button>
+    <h2 class="page-heading" id="rides-heading">Available Rides</h2>
+    <p class="page-sub" id="rides-sub">Select a driver to confirm your booking</p>
+    <div id="route-chip-wrap"></div>
+    <div id="free-banner-wrap"></div>
+
+    <div class="filter-bar">
+      <span style="font-size:13px; color:var(--text-muted); margin-right:4px;">Sort by:</span>
+      <div class="filter-chip active" onclick="sortRides('eta',this)">⏱ ETA</div>
+      <div class="filter-chip" onclick="sortRides('price',this)">💰 Price</div>
+      <div class="filter-chip" onclick="sortRides('rating',this)">⭐ Rating</div>
+    </div>
+
+    <div class="rides-grid" id="rides-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE 3 – CONFIRMATION ═══════ -->
+<div id="page3" class="page">
+  <div class="confirm-inner">
+    <button class="back-btn" onclick="showPage(1)">← Book Another</button>
+    <div class="confirm-card">
+      <div class="confirm-header">
+        <div class="confirm-check">✅</div>
+        <div class="confirm-title">Ride Confirmed!</div>
+        <div class="confirm-subtitle" id="conf-driver-label">Your auto is on the way</div>
+      </div>
+
+      <div class="confirm-body">
+        <div class="confirm-row">
+          <span class="key">Driver</span>
+          <span class="val" id="conf-driver">—</span>
+        </div>
+        <div class="confirm-row">
+          <span class="key">Route</span>
+          <span class="val" id="conf-route">—</span>
+        </div>
+        <div class="confirm-row">
+          <span class="key">Ride Type</span>
+          <span class="val" id="conf-type">—</span>
+        </div>
+        <div class="confirm-row">
+          <span class="key">Fare</span>
+          <span class="val" id="conf-fare">—</span>
+        </div>
+
+        <!-- FARE BREAKDOWN -->
+        <div class="fare-breakdown" id="conf-fare-breakdown" style="display:none; margin-top:4px; margin-bottom:0;">
+          <div class="fare-row">
+            <span class="fk">Distance</span>
+            <span class="fv" id="cfb-dist-km">—</span>
+          </div>
+          <div class="fare-row">
+            <span class="fk">Base charge</span>
+            <span class="fv" id="cfb-base">—</span>
+          </div>
+          <div class="fare-row">
+            <span class="fk">Distance charge</span>
+            <span class="fv" id="cfb-dist">—</span>
+          </div>
+          <div class="fare-row">
+            <span class="fk">Surge</span>
+            <span class="fv" id="cfb-surge">None</span>
+          </div>
+          <div class="fare-row total">
+            <span class="fk" style="font-weight:600; color:var(--text);">Total Fare</span>
+            <span class="fv" id="cfb-total">—</span>
+          </div>
+        </div>
+        <div class="confirm-row">
+          <span class="key">ETA</span>
+          <span class="val" id="conf-eta">—</span>
+        </div>
+
+        <div class="eta-tracker">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; font-weight:500; color:var(--text)">Tracking Your Ride</span>
+            <span style="font-size:13px; color:var(--accent)" id="live-eta-label">Arriving in ~5 min</span>
+          </div>
+          <div class="eta-bar">
+            <div class="eta-step done">
+              <div class="eta-step-dot">✓</div>
+              <div class="eta-step-label">Confirmed</div>
+            </div>
+            <div class="eta-step active" id="step-2">
+              <div class="eta-step-dot">🛺</div>
+              <div class="eta-step-label">En Route</div>
+            </div>
+            <div class="eta-step" id="step-3">
+              <div class="eta-step-dot">📍</div>
+              <div class="eta-step-label">Arrived</div>
+            </div>
+            <div class="eta-step" id="step-4">
+              <div class="eta-step-dot">🏁</div>
+              <div class="eta-step-label">Dropped</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="points-earned" id="points-earned-section" style="display:none">
+          <div class="pe-icon">🌱</div>
+          <div>
+            <div class="pe-title" id="pe-title">+20 Green Points Earned!</div>
+            <div class="pe-desc" id="pe-desc">Keep choosing Electric Autos to unlock free rides</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="action-btns">
+        <button class="cancel-btn" onclick="cancelRide()">✕ Cancel Ride</button>
+        <button class="share-btn" onclick="shareRide()">↗ Share ETA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CHATBOT ═══════ -->
+<button id="chat-fab" onclick="toggleChatbot()">
+  💬
+  <span class="notif" id="chat-notif">1</span>
+</button>
+
+<div id="chatbot">
+  <div class="chat-head">
+    <div class="chat-avatar">🤖</div>
+    <div class="chat-head-info">
+      <div class="chat-head-name">SmartAuto AI</div>
+      <div class="chat-head-status">● Online — always here</div>
+    </div>
+    <button class="chat-close-btn" onclick="toggleChatbot()">✕</button>
+  </div>
+  <div id="chatbot-messages"></div>
+  <div class="chat-quick" id="quick-replies">
+    <button class="quick-btn" onclick="quickAsk('How to book?')">How to book?</button>
+    <button class="quick-btn" onclick="quickAsk('Prices?')">Prices?</button>
+    <button class="quick-btn" onclick="quickAsk('Green points?')">Green points?</button>
+    <button class="quick-btn" onclick="quickAsk('Cancel ride?')">Cancel?</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask me anything…" onkeydown="handleKey(event)">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let userPoints = 0;
+let selectedType = '';
+let selectedRideIsEV = false;
+let isNextRideFree = false;
+let evTrips = 0;
+let currentBooking = {};
+let chatOpened = false;
+let rideData = [];
+let calculatedDistance = 0;   // km
+let surgeActive = false;
+let previewDebounce = null;
+
+/* Rate cards (₹/km) */
+const RATES = { regular: 50, premium: 70, electric: 30 };
+/* Base/minimum fare per type (₹) */
+const BASE  = { regular: 30, premium: 50, electric: 20 };
+/* Per-driver fare multipliers (simulate negotiation) */
+const DRIVER_MULT = [1.00, 1.05, 0.97, 1.02, 1.08];
+
+/* ══════════════════════════════════════════════
+   HAVERSINE DISTANCE
+══════════════════════════════════════════════ */
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) *
+            Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ══════════════════════════════════════════════
+   GEOCODE via OpenStreetMap Nominatim (free)
+══════════════════════════════════════════════ */
+async function geocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+  const data = await res.json();
+  if (!data.length) return null;
+  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), display: data[0].display_name };
+}
+
+/* ══════════════════════════════════════════════
+   FARE CALCULATION
+══════════════════════════════════════════════ */
+function calcFare(type, distKm, mult = 1, surge = false) {
+  if (isNextRideFree) return 0;
+  const base = BASE[type];
+  const rate = RATES[type];
+  const surgeM = surge ? 1.2 : 1.0;
+  return Math.round((base + distKm * rate) * mult * surgeM);
+}
+
+/* ══════════════════════════════════════════════
+   LIVE FARE PREVIEW (fires as user types)
+══════════════════════════════════════════════ */
+function scheduleFarePreview() {
+  clearTimeout(previewDebounce);
+  previewDebounce = setTimeout(tryFarePreview, 900);
+}
+
+async function tryFarePreview() {
+  const pickup = document.getElementById('pickup').value.trim();
+  const drop   = document.getElementById('drop').value.trim();
+  if (pickup.length < 3 || drop.length < 3) {
+    document.getElementById('fare-preview').style.display = 'none';
+    return;
+  }
+  document.getElementById('geo-loading').style.display = 'block';
+  try {
+    const [p, d] = await Promise.all([geocode(pickup), geocode(drop)]);
+    document.getElementById('geo-loading').style.display = 'none';
+    if (!p || !d) return;
+    const dist = haversine(p.lat, p.lon, d.lat, d.lon);
+    // Surge: 8–10 AM & 5–8 PM
+    const hr = new Date().getHours();
+    surgeActive = (hr >= 8 && hr < 10) || (hr >= 17 && hr < 20);
+    document.getElementById('fp-surge').style.display = surgeActive ? 'block' : 'none';
+    document.getElementById('fp-dist-badge').textContent = dist.toFixed(1) + ' km';
+    document.getElementById('fp-regular').textContent  = '₹' + calcFare('regular',  dist, 1, surgeActive);
+    document.getElementById('fp-premium').textContent  = '₹' + calcFare('premium',  dist, 1, surgeActive);
+    document.getElementById('fp-electric').textContent = '₹' + calcFare('electric', dist, 1, surgeActive);
+    document.getElementById('fare-preview').style.display = 'block';
+    calculatedDistance = dist;
+  } catch(e) {
+    document.getElementById('geo-loading').style.display = 'none';
+  }
+}
+
+/* Attach live preview listeners */
+document.getElementById('pickup').addEventListener('input', scheduleFarePreview);
+document.getElementById('drop').addEventListener('input', scheduleFarePreview);
+
+/* ══════════════════════════════════════════════
+   POINTS HELPERS
+══════════════════════════════════════════════ */
+function updatePoints() {
+  const pct = Math.min((userPoints / 100) * 100, 100);
+  document.getElementById('book-pts').textContent = userPoints + ' / 100';
+  document.getElementById('book-bar').style.width = pct + '%';
+  document.getElementById('header-pts-count').textContent = userPoints;
+  document.getElementById('panel-pts').textContent = userPoints + ' / 100';
+  document.getElementById('panel-bar').style.width = pct + '%';
+  document.getElementById('carbon-saved').textContent = (evTrips * 1.2).toFixed(1) + ' kg CO₂ saved';
+  if (userPoints >= 100) {
+    document.getElementById('free-tier').style.display = 'flex';
+    document.getElementById('book-hint').textContent = '🎉 Free ride unlocked! Book any ride.';
+    document.getElementById('panel-hint').textContent = '🎉 Free ride ready!';
+  } else {
+    document.getElementById('free-tier').style.display = 'none';
+    document.getElementById('book-hint').textContent = 'Pick Electric — ' + (100 - userPoints) + ' pts to free ride';
+    document.getElementById('panel-hint').textContent = (100 - userPoints) + ' pts until a free ride';
+  }
+}
+
+/* ══════════════════════════════════════════════
+   RIDE TYPE SELECT
+══════════════════════════════════════════════ */
+function selectRide(type, el) {
+  document.querySelectorAll('.ride-type-btn').forEach(b => b.classList.remove('selected','selected-blue'));
+  selectedType = type;
+  selectedRideIsEV = (type === 'electric');
+  el.classList.add(type === 'premium' ? 'selected-blue' : 'selected');
+  // Refresh preview fares if distance known
+  if (calculatedDistance > 0) tryFarePreview();
+}
+
+/* ══════════════════════════════════════════════
+   PAGE NAV
+══════════════════════════════════════════════ */
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  window.scrollTo(0, 0);
+  updatePoints();
+}
+
+/* ══════════════════════════════════════════════
+   FIND RIDES (async — geocodes on button click)
+══════════════════════════════════════════════ */
+async function goToRides() {
+  const pickup = document.getElementById('pickup').value.trim();
+  const drop   = document.getElementById('drop').value.trim();
+  if (!pickup || !drop)   { showToast('⚠️ Please enter pickup and drop locations'); return; }
+  if (!selectedType)      { showToast('⚠️ Please select a ride type'); return; }
+
+  const btn = document.getElementById('find-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳  Locating route…';
+
+  const typeMap = { regular: 'Regular Auto', premium: 'Premium Auto', electric: '⚡ Electric Auto' };
+  const etas    = ['3 min', '4 min', '5 min', '6 min', '7 min'];
+  const drivers = [
+    { name: 'Rajesh Kumar',  emoji: '👨',    rating: 4.9 },
+    { name: 'Anita Sharma',  emoji: '👩',    rating: 4.8 },
+    { name: 'Vikram Singh',  emoji: '👨‍🦱', rating: 4.7 },
+    { name: 'Priya Patel',   emoji: '👩‍🦰', rating: 4.9 },
+    { name: 'Suresh Gupta',  emoji: '🧔',    rating: 4.6 }
+  ];
+
+  let distKm = calculatedDistance;
+
+  /* If distance not yet calculated (user skipped preview), geocode now */
+  if (!distKm) {
+    try {
+      document.getElementById('geo-loading').style.display = 'block';
+      const [p, d] = await Promise.all([geocode(pickup), geocode(drop)]);
+      document.getElementById('geo-loading').style.display = 'none';
+      if (p && d) {
+        distKm = haversine(p.lat, p.lon, d.lat, d.lon);
+        calculatedDistance = distKm;
+        const hr = new Date().getHours();
+        surgeActive = (hr >= 8 && hr < 10) || (hr >= 17 && hr < 20);
       }
-
-      showPage(3); 
+    } catch(e) {
+      document.getElementById('geo-loading').style.display = 'none';
     }
-    
-    function cancelRide() { 
-      if (selectedRideIsEV && !isNextRideFree && document.getElementById("points-earned-message").innerText.includes("+20")) {
-         userPoints -= 20;
-      }
-      alert("❌ Ride has been cancelled."); 
-      showPage(1); 
-    }
+  }
 
-    const faq = {
-      "developed": "SmartAuto was developed by Harshit Mishra.",
-      "developer": "SmartAuto was developed by Harshit Mishra.",
-      "hi": "Hi 👋 I’m the SmartAuto Assistant. Ask me anything about SmartAuto!",
-      "hello": "Hi 👋 I’m the SmartAuto Assistant. Ask me anything about SmartAuto!",
-      "what is smartauto": "SmartAuto is an autorickshaw booking platform like Ola/Uber 🚖",
-      "how to book": "Enter pickup & drop → choose ride type → check availability → select ride oily smoothly ✅",
-      "price": "Electric Auto: ₹30/km • Regular Auto: ₹50/km • Premium Auto: ₹70/km",
-      "cancel": "Yes ✅ You can cancel your ride anytime from the confirmation page.",
-      "points": "Choose Electric Autos (EV) to earn +20 Green Points! Accumulate 100 points to unlock 1 FREE ride instantly! 🎉🌱",
-      "green": "Choose Electric Autos (EV) to earn +20 Green Points! Accumulate 100 points to unlock 1 FREE ride instantly! 🎉🌱",
-      "free ride": "When your balance touches 100 Green points, your next booking's fare automatically adjusts to ₹0!"
+  btn.disabled = false;
+  btn.innerHTML = '🔍 &nbsp;Find Available Autos';
+
+  /* Fallback if geocoding completely failed */
+  if (!distKm) {
+    showToast('📍 Could not find exact locations — using estimated distance');
+    distKm = 5; // fallback 5 km
+    calculatedDistance = distKm;
+  }
+
+  rideData = drivers.map((d, i) => {
+    const fare = isNextRideFree ? 0 : calcFare(selectedType, distKm, DRIVER_MULT[i], surgeActive);
+    return {
+      ...d,
+      fare,
+      baseFare:   Math.round(BASE[selectedType] * DRIVER_MULT[i]),
+      distFare:   Math.round(distKm * RATES[selectedType] * DRIVER_MULT[i] * (surgeActive ? 1.2 : 1)),
+      distKm:     distKm,
+      ratePerKm:  RATES[selectedType],
+      eta:        etas[i],
+      type:       selectedType,
+      typeLabel:  typeMap[selectedType]
     };
+  });
 
-    function handleChatKeyDown(event) {
-      if (event.key === "Enter") {
-        sendMessage();
-      }
+  renderRides(rideData, pickup, drop);
+  showPage(2);
+}
+
+/* ══════════════════════════════════════════════
+   RENDER RIDE CARDS
+══════════════════════════════════════════════ */
+function renderRides(data, pickup, drop) {
+  const grid = document.getElementById('rides-grid');
+  grid.innerHTML = '';
+
+  /* Route chip with distance */
+  const distLabel = calculatedDistance ? calculatedDistance.toFixed(1) + ' km' : '';
+  document.getElementById('route-chip-wrap').innerHTML = `
+    <div class="route-chip" style="flex-wrap:wrap; gap:6px; height:auto; padding:10px 16px; margin-bottom:18px;">
+      <span class="loc">${pickup}</span>
+      <span class="arrow">→</span>
+      <span class="loc">${drop}</span>
+      <span class="tag">${selectedType.charAt(0).toUpperCase()+selectedType.slice(1)}</span>
+      ${distLabel ? `<span class="dist-pill">📏 ${distLabel}</span>` : ''}
+      ${surgeActive ? `<span style="background:rgba(245,200,66,0.12);border:1px solid rgba(245,200,66,0.3);border-radius:12px;padding:3px 10px;font-size:12px;color:var(--gold);font-weight:600;">⚡ Surge</span>` : ''}
+    </div>`;
+
+  document.getElementById('free-banner-wrap').innerHTML = isNextRideFree ? `
+    <div class="free-banner">
+      <span class="icon">🎁</span>
+      <span><strong>100 pts milestone!</strong> Your next ride is completely FREE — enjoy the reward.</span>
+    </div>` : '';
+
+  const typeTagClass = { regular: 'type-regular', premium: 'type-premium', electric: 'type-ev' };
+
+  data.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'ride-card fade-up';
+    card.style.animationDelay = (i * 0.06) + 's';
+
+    const distInfo = d.distKm
+      ? `<span title="₹${d.baseFare} base + ₹${d.distFare} distance">${d.distKm.toFixed(1)} km · ₹${d.ratePerKm}/km</span>`
+      : '';
+
+    const fareDisplay = d.fare === 0
+      ? `<div class="fare-amount free">FREE</div>`
+      : `<div class="fare-amount">₹${d.fare}</div>`;
+
+    card.innerHTML = `
+      <div class="driver-avatar">${d.emoji}</div>
+      <div class="driver-info">
+        <div class="driver-name">${d.name}</div>
+        <div class="driver-meta">
+          <span class="rating">★ ${d.rating}</span>
+          <span class="sep">|</span>
+          <span class="type-tag ${typeTagClass[d.type]}">${d.typeLabel}</span>
+          <span class="sep">|</span>
+          <span>${d.eta} away</span>
+        </div>
+        ${d.distKm ? `<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">₹${d.baseFare} base + ₹${d.distFare} trip · ${d.distKm.toFixed(1)} km</div>` : ''}
+      </div>
+      <div class="ride-fare">
+        ${fareDisplay}
+        <div class="fare-eta">ETA: ${d.eta}</div>
+      </div>
+      <button class="select-btn" onclick='confirmRide(${JSON.stringify(d)})'>Select →</button>`;
+    grid.appendChild(card);
+  });
+}
+
+function sortRides(by, el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  let sorted = [...rideData];
+  if (by === 'eta')    sorted.sort((a, b) => parseInt(a.eta) - parseInt(b.eta));
+  if (by === 'price')  sorted.sort((a, b) => a.fare - b.fare);
+  if (by === 'rating') sorted.sort((a, b) => b.rating - a.rating);
+  renderRides(sorted, document.getElementById('pickup').value, document.getElementById('drop').value);
+}
+
+/* ══════════════════════════════════════════════
+   CONFIRM RIDE
+══════════════════════════════════════════════ */
+function confirmRide(driver) {
+  currentBooking = driver;
+
+  document.getElementById('conf-driver').textContent = driver.name;
+  document.getElementById('conf-route').textContent =
+    document.getElementById('pickup').value + ' → ' + document.getElementById('drop').value;
+  document.getElementById('conf-type').textContent = driver.typeLabel;
+  document.getElementById('conf-eta').textContent  = driver.eta;
+  document.getElementById('conf-driver-label').textContent = driver.name + ' is on the way 🚖';
+  document.getElementById('live-eta-label').textContent = 'Arriving in ~' + driver.eta;
+
+  /* Build fare display with breakdown */
+  if (driver.fare === 0) {
+    document.getElementById('conf-fare').textContent = 'FREE (₹0)';
+    document.getElementById('conf-fare-breakdown').style.display = 'none';
+  } else {
+    document.getElementById('conf-fare').textContent = '₹' + driver.fare;
+    const dist = driver.distKm ? driver.distKm.toFixed(1) : '?';
+    document.getElementById('conf-fare-breakdown').style.display = 'block';
+    document.getElementById('cfb-base').textContent    = '₹' + (driver.baseFare || '—');
+    document.getElementById('cfb-dist').textContent    = dist + ' km × ₹' + driver.ratePerKm + '/km = ₹' + (driver.distFare || '—');
+    document.getElementById('cfb-surge').textContent   = surgeActive ? '1.2× surge applied' : 'No surge';
+    document.getElementById('cfb-total').textContent   = '₹' + driver.fare;
+    document.getElementById('cfb-dist-km').textContent = dist + ' km';
+  }
+
+  const peSection = document.getElementById('points-earned-section');
+  if (isNextRideFree) {
+    userPoints -= 100; isNextRideFree = false;
+    peSection.style.display = 'flex';
+    document.getElementById('pe-title').textContent = '🎁 Free Ride Claimed! -100 Points';
+    document.getElementById('pe-desc').textContent  = 'Keep earning Green Points for more rewards!';
+    evTrips++;
+  } else if (selectedRideIsEV) {
+    userPoints += 20; evTrips++;
+    peSection.style.display = 'flex';
+    document.getElementById('pe-title').textContent = '+20 Green Points Earned!';
+    document.getElementById('pe-desc').textContent  = 'You need ' + Math.max(0, 100 - userPoints) + ' more pts for a free ride!';
+    if (userPoints >= 100) {
+      isNextRideFree = true;
+      setTimeout(() => showToast('🎉 100 Points! Your NEXT ride is FREE!'), 600);
     }
+  } else {
+    peSection.style.display = 'none';
+  }
 
-    function sendMessage() {
-      const input = document.getElementById("chatbot-text");
-      const cleanString = input.value.trim();
-      const msg = cleanString.toLowerCase();
-      if (!msg) return;
+  updatePoints();
+  showPage(3);
+  startEtaSimulation();
+}
 
-      addMessage(cleanString, "user-msg");
-      showTyping();
+function startEtaSimulation() {
+  setTimeout(() => {
+    const s2 = document.getElementById('step-2');
+    s2.classList.add('done'); s2.classList.remove('active');
+    document.getElementById('step-3').classList.add('active');
+    document.getElementById('live-eta-label').textContent = 'Driver has arrived!';
+  }, 8000);
+}
 
-      let reply = "❓ Sorry, I don’t understand that. Try asking about booking steps, standard pricing, or the green points system.";
-      
-      for (let key in faq) {
-        if (msg.includes(key) || key.includes(msg)) { 
-          reply = faq[key]; 
-          break; 
-        }
-      }
+function cancelRide() {
+  if (selectedRideIsEV && !isNextRideFree && userPoints >= 20) {
+    userPoints -= 20; evTrips = Math.max(0, evTrips - 1); updatePoints();
+  }
+  calculatedDistance = 0;
+  showToast('❌ Ride cancelled successfully');
+  showPage(1);
+}
 
-      setTimeout(() => {
-        removeTyping();
-        addMessage(reply, "bot-msg");
-      }, 1000);
-      
-      input.value = "";
-    }
+function shareRide() { showToast('📤 ETA shared with your contacts!'); }
 
-    function addMessage(text, cls) {
-      const messages = document.getElementById("chatbot-messages");
-      const div = document.createElement("div");
-      div.className = "chat-msg " + cls;
-      
-      const timestampString = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-      div.innerHTML = text + `<div class="timestamp">${timestampString}</div>`;
-      
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-    }
+/* ══════════════════════════════════════════════
+   POINTS PANEL
+══════════════════════════════════════════════ */
+function togglePointsPanel() {
+  const panel = document.getElementById('points-panel');
+  panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+  updatePoints();
+}
 
-    function showTyping() {
-      const messages = document.getElementById("chatbot-messages");
-      const typingDiv = document.createElement("div");
-      typingDiv.className = "chat-msg bot-msg";
-      typingDiv.id = "typing";
-      typingDiv.innerHTML = `<span class="typing"></span><span class="typing"></span><span class="typing"></span>`;
-      messages.appendChild(typingDiv);
-      messages.scrollTop = messages.scrollHeight;
-    }
+document.addEventListener('click', e => {
+  const panel = document.getElementById('points-panel');
+  if (!panel.contains(e.target) && e.target.textContent.trim() !== 'Rewards') {
+    panel.style.display = 'none';
+  }
+});
 
-    function removeTyping() {
-      const typing = document.getElementById("typing");
-      if (typing) typing.remove();
-    }
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'flex';
+  setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
 
-    document.getElementById("chat-toggle").onclick = () => {
-      const bot = document.getElementById("chatbot");
-      const messages = document.getElementById("chatbot-messages");
+/* ══════════════════════════════════════════════
+   CHATBOT
+══════════════════════════════════════════════ */
+const faq = {
+  'hi':          'Hi there! 👋 I\'m SmartAuto AI. Ask me about booking, pricing, or Green Points!',
+  'hello':       'Hello! 👋 How can I help? Ask about rides, prices, or free rides!',
+  'how to book': 'Easy! ① Enter pickup & drop ② Choose ride type ③ Hit "Find Autos" — fares auto-calculate from your real distance! ✅',
+  'price':       '🛺 Regular: ₹50/km + ₹30 base\n🚖 Premium: ₹70/km + ₹50 base\n⚡ Electric: ₹30/km + ₹20 base (cheapest!)',
+  'prices':      '🛺 Regular: ₹50/km + ₹30 base\n🚖 Premium: ₹70/km + ₹50 base\n⚡ Electric: ₹30/km + ₹20 base (cheapest!)',
+  'distance':    '📏 SmartAuto uses your real GPS location to calculate exact distance between pickup & drop. Fares update live!',
+  'surge':       '⚡ Surge pricing (1.2×) applies during peak hours: 8–10 AM and 5–8 PM. You\'ll see a warning badge when it\'s active.',
+  'green':       '🌱 Green Points: +20 per Electric Auto ride. 100 points = 1 FREE ride!',
+  'points':      '🌱 Book Electric Autos to earn +20 Green Points per trip. Reach 100 pts for a FREE ride!',
+  'cancel':      'Cancel anytime from the confirmation page. EV Green Points for that trip will be reversed.',
+  'electric':    '⚡ Electric is cheapest (₹30/km), eco-friendly, AND earns +20 Green Points per ride!',
+  'developer':   'SmartAuto was originally created by Harshit Mishra. How may I assist you with it today? 😊',
+  'developed':   'SmartAuto was originally created by Harshit Mishra. How may I assist you with it today? 😊',
+  'free ride':   '🎁 Hit 100 Green Points via Electric rides — your next fare automatically drops to ₹0!',
+  'safe':        '🔒 All drivers are verified, background-checked, and rated. Share your ETA for extra safety.',
+  'track':       '📍 Live tracker shows: Confirmed → En Route → Arrived → Dropped!'
+};
 
-      if (bot.style.display === "flex") {
-        bot.style.display = "none";
-      } else {
-        bot.style.display = "flex";
-        if (messages.innerHTML.trim() === "") {
-          addMessage("👋 Welcome to SmartAuto!<br>Ask me about booking options, prices, or how to earn free rides via our Green Points system! 🌱", "bot-msg");
-        }
-      }
-    };
+function toggleChatbot() {
+  const bot = document.getElementById('chatbot');
+  const isOpen = bot.style.display === 'flex';
+  bot.style.display = isOpen ? 'none' : 'flex';
+  document.getElementById('chat-notif').style.display = 'none';
+  if (!isOpen && !chatOpened) {
+    chatOpened = true;
+    setTimeout(() => addBotMsg("👋 Welcome to SmartAuto AI! Fares are now calculated from your real pickup–drop distance. Ask me anything!"), 300);
+  }
+}
 
-    function closeChatbot() {
-      document.getElementById("chatbot").style.display = "none";
-    }
-  </script>
+function quickAsk(q) { document.getElementById('chat-input').value = q; sendChat(); }
+function handleKey(e) { if (e.key === 'Enter') sendChat(); }
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const raw = input.value.trim();
+  if (!raw) return;
+  addUserMsg(raw);
+  input.value = '';
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    let reply = "I'm not sure — try asking about booking, pricing, distance fares, surge hours, or Green Points! 😊";
+    const low = raw.toLowerCase();
+    for (const key in faq) { if (low.includes(key)) { reply = faq[key]; break; } }
+    addBotMsg(reply);
+  }, 900);
+}
+
+function addUserMsg(text) {
+  const msgs = document.getElementById('chatbot-messages');
+  const d = document.createElement('div');
+  d.className = 'chat-msg user';
+  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML = `<div class="chat-bubble">${text}</div><div class="chat-time">${t}</div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addBotMsg(text) {
+  const msgs = document.getElementById('chatbot-messages');
+  const d = document.createElement('div');
+  d.className = 'chat-msg bot';
+  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML = `<div class="chat-bubble">${text.replace(/\n/g,'<br>')}</div><div class="chat-time">${t}</div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatbot-messages');
+  const d = document.createElement('div');
+  d.className = 'chat-msg bot'; d.id = 'typing-ind';
+  d.innerHTML = '<div class="chat-bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-ind');
+  if (t) t.remove();
+}
+
+updatePoints();
+</script>
 </body>
 </html>
